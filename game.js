@@ -194,6 +194,10 @@
       switchScreen(active?'book':'briefing');const content=U.panel('作業指示　'+stage.id,stage.name,true);
       const task=WorksRules.placement(stage,sim.cargo,sim.s);
       content.append(el('p',stage.brief),el('p',(stage.mode==='A'?'配送順　':'出庫予約　')+stage.order.join(' → ')+'　／　'+(stage.mode==='A'?'荷台 ':'保管エリア ')+stage.area.w.toFixed(2)+' × '+stage.area.d.toFixed(2)+' m'));
+      if(active){
+        const guide=[$('hint').textContent,$('near').textContent].filter(Boolean).join(' ／ ');
+        if(guide)content.prepend(el('p',guide));
+      }
       if(!active && task){
         const details=el('details');details.append(el('summary','荷物一覧（'+sim.cargo.length+'個）'),U.cargoTable(stage,sim.cargo,sim.s));
         content.append(U.firstMove(stage,sim.cargo,sim.s,task),details);
@@ -425,6 +429,7 @@
       $('destination').textContent=direction;
       $('driveIntent').textContent=s.intent||'';
       $('action').textContent=title;$('hint').textContent=feedback||s.notice||((settings.assist||target?.overZone)?hint:'');
+      $('hint').classList.toggle('notice',!!(feedback||s.notice));
       if(watch){$('action').textContent=watch.driver.activity||'自動運転を開始';$('hint').textContent='';}
       $('depth').textContent=settings.assist?guide.status:s.held?'保持中':s.insert?'差込完了':'';
       $('depth').classList.toggle('ready',guide.clear);
