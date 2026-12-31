@@ -40,7 +40,7 @@ window.WorksWorld = function(canvas){
     }
     const room=new T.Group();scene.add(room);
     const ceiling=new T.Group();scene.add(ceiling);
-    const rackBlue=0x415856,rail=0xc57b44, paper=0xc5a880, darkWood=0x947a58;
+    const rackBlue=0x415856,rail=0xc57b44,paper=0xc5a880;
     const floor=box(room,0,-.105,0,27,.2,34,0xacb1a8,false);
     const tile=document.createElement('canvas'); tile.width=tile.height=256;
     const ctx=tile.getContext('2d'),pixels=ctx.createImageData(256,256);
@@ -82,10 +82,16 @@ window.WorksWorld = function(canvas){
       for(let y=.22;y<4;y+=.25) box(room,x,y,15.25,3.76,.028,.025,0x627c78,false);
       sign(room,'DOCK   0'+(i+1),2.9,.55,x,4.53,15.28,'#315449','#f8f5d9',Math.PI);
     }
-    function carton(parent,x,y,z,w,h,d,color) {
-      box(parent,x,y+h/2,z,w,h,d,color);
-      box(parent,x,y+h+.002,z,.09,.005,d+.002,0xb69567,false);
-      box(parent,x,y+h/2,z-d/2-.002,.09,h,.005,0xb69567,false);
+    function palletizedCarton(x,y,z,w,h,d,color){
+      // The rack runs along Z, so turn the pallet openings toward the aisle.
+      const side=Math.sign(x);
+      WorksCargo.buildPallet(d+.065,w+.065,(_name,px,py,pz,pw,ph,pd,wood)=>{
+        box(room,x-side*pz,y+py,z+side*px,pd,ph,pw,wood);
+      });
+      const base=y+WorksCargo.palletHeight;
+      box(room,x,base+h/2,z,w,h,d,color);
+      box(room,x,base+h+.002,z,.09,.005,d+.002,0xb69567,false);
+      box(room,x,base+h/2,z-d/2-.002,.09,h,.005,0xb69567,false);
     }
     for(const x of [-9.4,9.4]){
       for(let j=0;j<4;j++){
@@ -94,7 +100,9 @@ window.WorksWorld = function(canvas){
           box(room,x+dx,2.15,z+dz,.1,4.3,.11,rackBlue);
         for(const y of [.33,1.97,3.60]){
           box(room,x,y,z,1.74,.12,4.93,rail);
-          for(let k=0;k<(j%2?2:3);k++) carton(room,x,y+.06,z-1.58+k*1.53,1.28,.70+((k+j)%3)*.11,1.29,k%2?0xad936e:paper);
+          for(let k=0;k<(j%2?2:3);k++){
+            palletizedCarton(x,y+.06,z-1.58+k*1.53,1.28,.70+((k+j)%3)*.11,1.29,k%2?0xad936e:paper);
+          }
         }
       }
     }
@@ -162,16 +170,8 @@ window.WorksWorld = function(canvas){
       floorMarks.visible=stage.mode==='B';
       if(stage.mode==='A'){
         box(decor,0,-1.34,9,26,.18,16,'#788882');
-        box(decor,a.x,-.14,a.z,a.w,.28,a.d,'#9e9178');
-        for(let z=layout.near+.14;z<layout.end;z+=.39)box(decor,a.x,.001,z,a.w-.04,.004,.014,'#756d5c',false);
-        box(decor,a.x,-.60,a.z,a.w*.54,.50,a.d*.96,'#3e4b4b');
-        for(const side of [-1,1])for(const dz of [-.84,.84]){
-          const wheel=new T.Mesh(new T.CylinderGeometry(.51,.51,.26,20),material('#303635'));
-          wheel.rotation.z=Math.PI/2;wheel.position.set(side*(a.w/2-.18),-.72,a.z+dz);decor.add(wheel);
-        }
-        box(decor,a.x,.12,layout.end+1.18,a.w*.86,2.12,1.92,'#477874');
-        box(decor,a.x,.66,layout.end+1.18,a.w*.88,.69,1.45,'#324d52');
-        box(decor,a.x,1.19,layout.end+1.17,a.w*.90,.12,1.95,'#c2c9bb');
+        const bedHeight=1.25,truck=buildRoadTruck({width:a.w,length:a.d,deck:bedHeight,rim:bedHeight+1});
+        truck.position.set(a.x,-bedHeight,a.z);decor.add(truck);
         zone(decor,a,yellow);
         sign(decor,'REAR  /  搬入口',2,.40,a.x,.018,layout.near-.42,'#3e5753','#fff1cc',Math.PI,true);
       }else{
@@ -186,7 +186,10 @@ window.WorksWorld = function(canvas){
       }
       zone(decor,stage.staging,'#718d9a');
       sign(decor,'仮置き',1.22,.48,stage.staging.x,.023,stage.staging.z,'#536f7b','#f4f3dd',Math.PI,true);
-      for(const s of layout.solids)box(decor,s.x,(s.top+s.bottom)/2,s.z,s.w,s.top-s.bottom,s.d,s.color);
+      for(const s of layout.solids){
+        if(stage.mode==='A' && s.name.startsWith('荷台'))continue; // The truck mesh supplies these three walls.
+        box(decor,s.x,(s.top+s.bottom)/2,s.z,s.w,s.top-s.bottom,s.d,s.color);
+      }
       instance(decor);
     }
     return {scene,renderer,camera,sun,ceiling,material,steel,finish,box,sign,instance,mergeRigid,setStage};
