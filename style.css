@@ -134,3 +134,5 @@
  #hud{padding-block:3px}
  #action,#destination{font-size:12px;line-height:1.2;margin-top:1px}
 }
+.arcade-return{display:inline-flex;align-items:center;min-height:44px;color:inherit;font:500 13px/1.3 system-ui,sans-serif;text-decoration:underline;text-underline-offset:.2em;white-space:nowrap}
+#panel:not(.opening) .arcade-return{display:none}
