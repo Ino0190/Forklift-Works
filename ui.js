@@ -10,7 +10,7 @@ window.WorksUI=(()=>{
     const svgNS='http://www.w3.org/2000/svg',flow=target?document.createElementNS(svgNS,'svg'):null;
     if(flow){flow.setAttribute('viewBox','0 0 '+c.width+' '+c.height);flow.setAttribute('aria-hidden','true');}
     const rect=(b,color)=>{g.fillStyle=color;g.fillRect(px(b.x+b.w/2),pz(b.z+b.d/2),b.w*k,b.d*k);};
-    const label=(txt,x,z,color='#243e34')=>{g.fillStyle=color;g.textAlign='center';g.font='bold 12px sans-serif';g.fillText(txt,px(x),pz(z));};
+    const label=(txt,x,z,color='#243e34')=>{g.fillStyle=color;g.textAlign='center';g.font='bold 12px sans-serif';g.fillText(window.arcadeText(txt),px(x),pz(z));};
     g.fillStyle='#eceee3';g.fillRect(0,0,c.width,c.height);
     rect(stage.area,'#becdc2');if(stage.mode==='B'){
       stage.bays.forEach(b=>rect(b,b.y?'#cdb89a':'#acc6b5'));rect(stage.exit,'#efd29b');label('出庫',stage.exit.x,stage.exit.z);

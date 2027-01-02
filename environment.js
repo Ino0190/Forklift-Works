@@ -268,7 +268,7 @@ window.WorksWorld = function(canvas){
         const c=document.createElement('canvas'); c.width=256; c.height=Math.ceil(256*h/w);
         const g=c.getContext('2d'); if(bg){g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);}
         g.font='bold '+Math.floor(c.height*.7)+'px Helvetica, sans-serif'; g.textAlign='center'; g.textBaseline='middle';
-        g.fillStyle=fg; g.fillText(text,c.width/2,c.height*.52,c.width*.91);
+        g.fillStyle=fg; g.fillText(window.arcadeText(text),c.width/2,c.height*.52,c.width*.91);
         const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
         signs.set(key,new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,transparent:!bg,depthWrite:!!bg}));
       }

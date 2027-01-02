@@ -94,7 +94,7 @@
     const tag=document.createElement('canvas');tag.width=256;tag.height=96;
     const ink=tag.getContext('2d');ink.fillStyle='#075477';ink.fillRect(3,3,250,68);
     ink.strokeStyle='#d8f5ff';ink.lineWidth=4;ink.strokeRect(3,3,250,68);
-    ink.fillStyle='#fff';ink.textAlign='center';ink.font='bold 43px sans-serif';ink.fillText('置き場所',128,53);
+    ink.fillStyle='#fff';ink.textAlign='center';ink.font='bold 43px sans-serif';ink.fillText(window.arcadeText('置き場所'),128,53);
     ink.fillStyle='#35beff';ink.beginPath();ink.moveTo(109,71);ink.lineTo(147,71);ink.lineTo(128,95);ink.fill();
     const texture=new T.CanvasTexture(tag);texture.colorSpace=T.SRGBColorSpace;
     const flag=new T.Sprite(new T.SpriteMaterial({map:texture,depthTest:false,depthWrite:false,toneMapped:false}));
@@ -361,7 +361,7 @@
           next&&next!==c?'次は '+next.id:'';
         detail=[title,health,followup].filter(Boolean).join(' ／ ');
       }
-      if(box.dataset.tone===tone && box.firstChild?.textContent===headline && box.lastChild?.textContent===detail)return;
+      if(box.dataset.tone===tone && box.firstChild?.textContent===window.arcadeText(headline) && box.lastChild?.textContent===window.arcadeText(detail))return;
       box.dataset.tone=tone;box.replaceChildren(el('strong',headline),el('small',detail));
     }
     function refreshHUD(){
